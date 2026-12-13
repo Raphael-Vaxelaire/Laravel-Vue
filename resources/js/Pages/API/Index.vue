@@ -1,30 +1,74 @@
-<script setup>
-import ApiTokenManager from '@/Pages/API/Partials/ApiTokenManager.vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
-
-defineProps({
-    tokens: Array,
-    availablePermissions: Array,
-    defaultPermissions: Array,
-});
-</script>
-
 <template>
-    <AppLayout title="API Tokens">
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                API Tokens
-            </h2>
+    <MusicLayout>
+        <template #title>
+            Mes clés API
         </template>
 
-        <div>
-            <div class="max-w-7xl mx-auto py-10 sm:px-6 lg:px-8">
-                <ApiTokenManager
-                    :tokens="tokens"
-                    :available-permissions="availablePermissions"
-                    :default-permissions="defaultPermissions"
-                />
-            </div>
-        </div>
-    </AppLayout>
+        <template #action>
+            <Link
+                :href="route('api-keys.create')"
+                class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            >
+                Créer une clé API
+            </Link>
+        </template>
+
+        <template #content>
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b">
+                        <th class="py-2">Titre</th>
+                        <th class="py-2">Clé</th>
+                        <th class="py-2">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="apiKey in apiKeys" :key="apiKey.uuid" class="border-b">
+                        <td class="py-2">{{ apiKey.name }}</td>
+                        <td class="py-2 font-mono text-sm">{{ apiKey.key }}</td>
+                        <td class="py-2 flex gap-3">
+                            <Link
+                                :href="route('api-keys.edit', { apiKey: apiKey.uuid })"
+                                class="text-blue-500 hover:text-blue-700 font-bold"
+                            >
+                                Modifier
+                            </Link>
+                            <button
+                                class="text-red-500 hover:text-red-700 font-bold"
+                                @click="destroy(apiKey)"
+                            >
+                                Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                    <tr v-if="apiKeys.length === 0">
+                        <td colspan="3" class="py-4 text-gray-500">Aucune clé API pour le moment.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </template>
+    </MusicLayout>
 </template>
+
+<script>
+    import MusicLayout from '@/Layouts/MusicLayout.vue';
+    import { Link } from '@inertiajs/vue3';
+
+    export default {
+        name: 'Index',
+        props: {
+            apiKeys: Array,
+        },
+        components: {
+            MusicLayout,
+            Link,
+        },
+        methods: {
+            destroy(apiKey) {
+                if (confirm('Supprimer cette clé API ?')) {
+                    this.$inertia.delete(route('api-keys.destroy', { apiKey: apiKey.uuid }));
+                }
+            }
+        }
+    }
+</script>
